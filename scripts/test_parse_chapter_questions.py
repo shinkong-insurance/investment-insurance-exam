@@ -1,6 +1,7 @@
 from parse_chapter_questions import read_xlsx_rows, parse_chapter_file, _clean_explanation
+from pathlib import Path
 
-SRC = "/Users/fortune/investment-insurance-exam/source-materials/UMU_題庫(投資型第五章測驗).xlsx"
+SRC = str(Path(__file__).resolve().parent.parent) + "/source-materials/UMU_題庫(投資型第五章測驗).xlsx"
 
 
 def test_read_xlsx_rows_header():

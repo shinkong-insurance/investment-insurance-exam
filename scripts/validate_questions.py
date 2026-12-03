@@ -2,6 +2,7 @@
 import json
 import sys
 from collections import Counter
+from pathlib import Path
 
 def validate(path: str) -> list[str]:
     with open(path, encoding='utf-8') as f:
@@ -37,7 +38,7 @@ def validate(path: str) -> list[str]:
 
 if __name__ == '__main__':
     path = sys.argv[1] if len(sys.argv) > 1 else \
-        "/Users/fortune/investment-insurance-exam/app/assets/json/questions.json"
+        str(Path(__file__).resolve().parent.parent) + "/app/assets/json/questions.json"
     errors = validate(path)
     if errors:
         print(f"發現 {len(errors)} 個問題：")

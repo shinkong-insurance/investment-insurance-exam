@@ -1,6 +1,7 @@
 from build_mock_exam_questions import normalize_question_text, load_subject_questions
+from pathlib import Path
 
-SRC = "/Users/fortune/investment-insurance-exam/source-materials/"
+SRC = str(Path(__file__).resolve().parent.parent) + "/source-materials/"
 U1 = SRC + "UMU_題庫(投資型考古題第一科測驗).xlsx"
 T1 = SRC + "第一科(考古題11501).xlsx"
 U2 = SRC + "UMU_題庫(投資型考古題第二科測驗).xlsx"

@@ -32,6 +32,17 @@ curl 驗證通過。keep-alive 排程已設好 repo variables 並手動跑過一
 **待使用者確認**：及格標準（目前學員頁與後台都用 70%）、科目模考計時（每題 72 秒）、
 第 1–4 章歸第一科 / 第 5–10 章歸第二科的分組、講義中 3 處無法定案的內容（見 ledger）。
 
+## 2026-12-03：投資學詳解（進行中，分支 `feat/inv-explanations`）
+
+- 原本 1276 題 `explanation` 全部是空的。自撰解析放在 `scripts/explanations/chNNN.json`
+  （每筆 `id`/`answer`/`text`），用 `python3 scripts/apply_explanations.py` 合併進
+  `questions.json`；合併前比對正解，對不上就停止。題幹＋正解選項文字相同的重複題（多在第二科
+  模考 202）會自動帶入同一份解析。**重建 questions.json 後要再跑一次 apply。**
+- 已完成：第五章（105）21 題、第九章（109）59 題，計算題已用 Python 重算。
+- 解析一律依本 repo 講義 `sections.json` 與標準公式自行撰寫；**不得**使用外部付費筆記
+  （例如 sknotebook 高業投資學）的詳解或考點整理，連改寫也不行（該筆記僅授權購買者個人使用）。
+- scripts 內寫死的 `/Users/fortune/...` 路徑已改成 `Path(__file__).resolve().parent.parent`。
+
 ## 這個專案是什麼
 
 新光人壽「投資型保險商品業務員資格測驗」練習網站，比照公司既有三個同系列產品

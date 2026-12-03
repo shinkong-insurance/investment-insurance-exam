@@ -1,11 +1,12 @@
 import json
 import pytest
 from validate_questions import validate
+from pathlib import Path
 
 
 def test_validate_real_questions():
     """Test that validate() on the real questions.json returns no errors."""
-    path = "/Users/fortune/investment-insurance-exam/app/assets/json/questions.json"
+    path = str(Path(__file__).resolve().parent.parent) + "/app/assets/json/questions.json"
     errors = validate(path)
     assert errors == [], f"Expected no errors, but found: {errors}"
 

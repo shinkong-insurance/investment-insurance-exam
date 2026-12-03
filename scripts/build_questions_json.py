@@ -5,6 +5,7 @@ import os
 
 from build_mock_exam_questions import load_subject_questions
 from parse_chapter_questions import parse_chapter_file
+from pathlib import Path
 
 CHAPTERS = [
     (101, "UMU_題庫(投資型第一章測驗).xlsx"),
@@ -18,7 +19,7 @@ CHAPTERS = [
     (109, "UMU_題庫(投資型第九章測驗).xlsx"),
     (110, "UMU_題庫(投資型第十章測驗).xlsx"),
 ]
-REPO = "/Users/fortune/investment-insurance-exam"
+REPO = str(Path(__file__).resolve().parent.parent)
 SRC_DIR = os.path.join(REPO, "source-materials")
 OUT_PATH = os.path.join(REPO, "scripts", "out", "questions_chapters.json")
 FINAL_PATH = os.path.join(REPO, "app", "assets", "json", "questions.json")
