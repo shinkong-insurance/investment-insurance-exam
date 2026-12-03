@@ -4,6 +4,10 @@
 解析如果直接寫在 questions.json 裡，重建時就會被清空。
 解析檔每筆含 answer，合併前比對題庫正解，對不上就停止（避免 id 錯位）。
 
+另外套用 scripts/option_fixes.json：Excel 匯入時被存成浮點數的選項
+（例如 3.6700000000000003E-2）改成百分比。每筆附原文 from，題庫內容不是 from
+也不是 to 就停止，可以重複執行。
+
 同一題若在其他章節／模考重複出現（題幹與正解選項文字都相同），且那題還沒有
 解析，也一起帶入，讓第二科模考的重複題同步有解析。
 
@@ -19,6 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 QUESTIONS_PATH = ROOT / "app" / "assets" / "json" / "questions.json"
 EXPL_DIR = Path(__file__).resolve().parent / "explanations"
+OPTION_FIXES_PATH = Path(__file__).resolve().parent / "option_fixes.json"
 
 _PUNCT = re.compile(r"[\s,，。.?？、:：;；()（）「」\"'！!]")
 
@@ -33,6 +38,23 @@ def load_explanations(expl_dir):
         with open(path, encoding="utf-8") as f:
             entries.extend(json.load(f))
     return entries
+
+
+def apply_option_fixes(questions, fixes):
+    """回傳實際改動的題數。"""
+    by_id = {q["id"]: q for q in questions}
+    changed = 0
+    for fx in fixes:
+        q = by_id.get(fx["id"])
+        if q is None:
+            raise ValueError(f"選項修正：題庫沒有 id {fx['id']}")
+        if q["options"] == fx["to"]:
+            continue
+        if q["options"] != fx["from"]:
+            raise ValueError(f"選項修正：id {fx['id']} 的選項和預期的原文不同，請人工確認")
+        q["options"] = list(fx["to"])
+        changed += 1
+    return changed
 
 
 def apply(questions, entries):
@@ -78,7 +100,10 @@ def main():
     with open(QUESTIONS_PATH, encoding="utf-8") as f:
         questions = json.load(f)
     entries = load_explanations(EXPL_DIR)
+    with open(OPTION_FIXES_PATH, encoding="utf-8") as f:
+        fixes = json.load(f)
     try:
+        fixed = apply_option_fixes(questions, fixes)
         direct, propagated = apply(questions, entries)
     except ValueError as err:
         print("停止：", err)
@@ -87,6 +112,7 @@ def main():
         json.dump(questions, f, ensure_ascii=False, indent=2)
         f.write("\n")
     total = sum(1 for q in questions if (q.get("explanation") or "").strip())
+    print(f"選項格式修正 {fixed} 題")
     print(f"寫入 {direct} 題，重複題帶入 {propagated} 題；題庫有解析共 {total}/{len(questions)} 題")
 
 

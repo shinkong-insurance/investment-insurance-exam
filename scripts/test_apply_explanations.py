@@ -1,6 +1,6 @@
 import pytest
 
-from apply_explanations import apply
+from apply_explanations import apply, apply_option_fixes
 
 
 def q(qid, stem, opts, ans):
@@ -37,3 +37,14 @@ def test_answer_mismatch_raises():
 def test_unknown_id_raises():
     with pytest.raises(ValueError, match="沒有 id"):
         apply([q(105000, "X", ["A", "B"], 2)], [{"id": 1, "answer": 1, "text": "解"}])
+
+
+def test_option_fix_is_idempotent_and_guarded():
+    qs = [q(202018, "X", ["0.04", "0.02"], 2)]
+    fx = [{"id": 202018, "from": ["0.04", "0.02"], "to": ["4%", "2%"]}]
+    assert apply_option_fixes(qs, fx) == 1
+    assert apply_option_fixes(qs, fx) == 0
+    assert qs[0]["options"] == ["4%", "2%"]
+    qs[0]["options"] = ["別的"]
+    with pytest.raises(ValueError, match="人工確認"):
+        apply_option_fixes(qs, fx)
