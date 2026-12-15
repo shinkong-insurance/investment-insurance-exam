@@ -51,7 +51,7 @@ Deno.serve(async (req: Request) => {
 
   const { data: existingRows, error: findErr } = await sb
     .from('students')
-    .select('id, key_id, key_code')
+    .select('id, key_id, key_code, is_active')
     .eq('name', name)
     .eq('unit_name', unitName)
     .eq('employee_id', employeeId)
@@ -63,6 +63,27 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: '系統忙碌，請稍後再試' }, 500)
   }
   const existing = existingRows?.[0] ?? null
+
+  // 後台停用的學員／授權碼：重新報名不可自動恢復（2026-12-15 修正：以前會直接設回 is_active=true，
+  // 等於停用無效）。要恢復請管理員在 admin.html 按「啟用」。
+  const DISABLED_MSG = '此帳號已停用，如有疑問請洽訓練中心'
+  if (existing && existing.is_active === false) {
+    return jsonResponse({ error: DISABLED_MSG }) // 用 200：前端 invoke 遇非 2xx 會丟例外、顯示不出這段中文
+  }
+  if (existing?.key_id) {
+    const { data: keyRow, error: keyErr } = await sb
+      .from('license_keys')
+      .select('is_active')
+      .eq('id', existing.key_id)
+      .maybeSingle()
+    if (keyErr) {
+      console.error('auto-register-student: keyErr', keyErr)
+      return jsonResponse({ error: '系統忙碌，請稍後再試' }, 500)
+    }
+    if (keyRow && keyRow.is_active === false) {
+      return jsonResponse({ error: DISABLED_MSG }) // 用 200：前端 invoke 遇非 2xx 會丟例外、顯示不出這段中文
+    }
+  }
 
   // Generates and inserts a fresh, unique license_keys row; retries on the
   // (rare) key_code collision.
@@ -104,7 +125,7 @@ Deno.serve(async (req: Request) => {
     } else {
       const { error: updKeyErr } = await sb
         .from('license_keys')
-        .update({ expires_at: expiresAtIso, is_active: true })
+        .update({ expires_at: expiresAtIso })
         .eq('id', keyId)
       if (updKeyErr) {
         console.error('auto-register-student: updKeyErr', updKeyErr)
@@ -118,7 +139,6 @@ Deno.serve(async (req: Request) => {
         key_id: keyId,
         key_code: keyCode,
         expires_at: expiresAtIso,
-        is_active: true,
       })
       .eq('id', existing.id)
     if (updStudentErr) {
